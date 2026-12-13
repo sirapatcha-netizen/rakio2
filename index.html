@@ -1,0 +1,1581 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Memory Match Pop — Cute Animals</title>
+  <style>
+    :root {
+      --bg-pink: #ffeef6;
+      --bg-mint: #e8fff9;
+      --bg-lav: #f3ecff;
+      --card-surface: rgba(255, 255, 255, 0.94);
+      --border: rgba(244, 114, 182, 0.25);
+      --ink: #3b264d;
+      --muted: #7c6691;
+      --berry: #ff5d9e;
+      --mint: #2ec4b6;
+      --match-bg: #dcfce7;
+      --match-border: #34d399;
+      --match-ink: #065f46;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
+      color: var(--ink);
+      background:
+        radial-gradient(circle at 12% 14%, rgba(255, 159, 128, 0.34), transparent 40%),
+        radial-gradient(circle at 88% 18%, rgba(46, 196, 182, 0.28), transparent 42%),
+        radial-gradient(circle at 50% 92%, rgba(155, 114, 207, 0.28), transparent 48%),
+        linear-gradient(155deg, var(--bg-pink), var(--bg-lav) 52%, var(--bg-mint));
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      padding: 24px 14px;
+    }
+
+    /* กล่องหน้าล็อกอิน / สมัครสมาชิก */
+    .auth-card {
+      width: 100%;
+      max-width: 430px;
+      background: var(--card-surface);
+      backdrop-filter: blur(14px);
+      border: 2px solid var(--border);
+      border-radius: 28px;
+      padding: 28px 24px;
+      box-shadow:
+        0 20px 45px rgba(155, 114, 207, 0.2),
+        0 6px 18px rgba(255, 93, 158, 0.14);
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .header {
+      text-align: center;
+    }
+
+    .badge {
+      display: inline-block;
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: 0.05em;
+      color: #6b1d45;
+      background: linear-gradient(90deg, #ffd6e7, #fff1ba, #d8fff6);
+      border: 1.5px solid rgba(255, 93, 158, 0.35);
+      padding: 5px 14px;
+      border-radius: 999px;
+      margin-bottom: 10px;
+    }
+
+    h1 {
+      margin: 0;
+      font-size: 28px;
+      font-weight: 900;
+      background: linear-gradient(90deg, #ff4d8d, #9b72cf, #14b8a6);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+    }
+
+    .subtitle {
+      margin: 6px 0 0;
+      font-size: 13.5px;
+      color: var(--muted);
+      font-weight: 500;
+    }
+
+    .auth-switch {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      background: #fdf2f8;
+      padding: 6px;
+      border-radius: 16px;
+      border: 1.5px solid rgba(244, 114, 182, 0.22);
+    }
+
+    .tab-btn {
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      font-size: 13.5px;
+      font-weight: 800;
+      padding: 9px 12px;
+      border-radius: 12px;
+      cursor: pointer;
+      transition: all 0.18s ease;
+    }
+
+    .tab-btn.active {
+      background: linear-gradient(135deg, var(--berry), #ff85b3);
+      color: #ffffff;
+      box-shadow: 0 4px 12px rgba(255, 93, 158, 0.3);
+    }
+
+    .auth-screen {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .field-group {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    .field-label {
+      font-size: 12.5px;
+      font-weight: 800;
+      color: var(--ink);
+    }
+
+    .field-input {
+      width: 100%;
+      padding: 10px 13px;
+      border-radius: 13px;
+      border: 1.5px solid rgba(155, 114, 207, 0.32);
+      font-size: 13.5px;
+      font-weight: 700;
+      color: var(--ink);
+      background: #ffffff;
+      outline: none;
+    }
+
+    .field-input:focus {
+      border-color: var(--berry);
+    }
+
+    .auth-msg {
+      min-height: 22px;
+      font-size: 12.5px;
+      font-weight: 800;
+      text-align: center;
+      border-radius: 10px;
+      padding: 5px 8px;
+    }
+
+    .auth-msg.error {
+      color: #be123c;
+      background: #ffe4e6;
+    }
+
+    .auth-msg.success {
+      color: #065f46;
+      background: #d1fae5;
+    }
+
+    /* กล่องหน้าเกมหลัก */
+    .app {
+      width: 100%;
+      max-width: 740px;
+      background: var(--card-surface);
+      backdrop-filter: blur(14px);
+      border: 2px solid var(--border);
+      border-radius: 28px;
+      padding: 26px;
+      box-shadow:
+        0 20px 45px rgba(155, 114, 207, 0.18),
+        0 6px 18px rgba(255, 93, 158, 0.12);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 16px;
+    }
+
+    .topbar {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      background: rgba(255, 255, 255, 0.95);
+      border: 1.5px solid rgba(155, 114, 207, 0.25);
+      border-radius: 18px;
+      padding: 10px 14px;
+    }
+
+    .topbar-left {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .current-player {
+      font-size: 13.5px;
+      font-weight: 800;
+      color: #6b1d45;
+      background: #fdf2f8;
+      border: 1px solid rgba(244, 114, 182, 0.35);
+      padding: 6px 13px;
+      border-radius: 999px;
+    }
+
+    .score-pill {
+      font-size: 13px;
+      font-weight: 900;
+      color: #065f46;
+      background: #dcfce7;
+      border: 1px solid #34d399;
+      padding: 6px 13px;
+      border-radius: 999px;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .level-group {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      justify-content: center;
+    }
+
+    .lvl-btn {
+      background: #ffffff;
+      color: var(--muted);
+      border: 1.5px solid rgba(155, 114, 207, 0.25);
+      padding: 8px 16px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      box-shadow: 0 3px 0 rgba(155, 114, 207, 0.16);
+      transition: all 0.18s ease;
+    }
+
+    .lvl-btn:hover {
+      color: var(--ink);
+      transform: translateY(-1px);
+    }
+
+    .lvl-btn.active {
+      background: linear-gradient(135deg, var(--berry), #ff85b3);
+      color: #ffffff;
+      border-color: transparent;
+      box-shadow: 0 4px 14px rgba(255, 93, 158, 0.38);
+    }
+
+    .hud {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      background: rgba(255, 248, 252, 0.92);
+      border: 1.5px solid rgba(255, 93, 158, 0.2);
+      border-radius: 18px;
+      padding: 10px 14px;
+    }
+
+    .stats {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .stat-box {
+      background: #ffffff;
+      border: 1.5px solid rgba(155, 114, 207, 0.2);
+      border-radius: 13px;
+      padding: 7px 12px;
+      font-size: 13px;
+      font-weight: 800;
+      font-variant-numeric: tabular-nums;
+      color: var(--ink);
+    }
+
+    .btn {
+      border: none;
+      border-radius: 13px;
+      padding: 10px 16px;
+      font-size: 13.5px;
+      font-weight: 800;
+      cursor: pointer;
+      transition: transform 0.14s ease, filter 0.18s ease;
+    }
+
+    .btn:hover {
+      filter: brightness(1.04);
+      transform: translateY(-1px);
+    }
+
+    .btn:active {
+      transform: scale(0.96);
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, var(--berry), #c084fc);
+      color: #ffffff;
+      box-shadow: 0 4px 14px rgba(255, 93, 158, 0.32);
+    }
+
+    .btn-logout {
+      background: #fff1f2;
+      color: #be123c;
+      border: 1.5px solid rgba(244, 63, 94, 0.3);
+      padding: 7px 13px;
+      font-size: 12.5px;
+      border-radius: 11px;
+    }
+
+    .btn-reset {
+      background: linear-gradient(135deg, var(--mint), #5eead4);
+      color: #064e3b;
+      box-shadow: 0 4px 12px rgba(46, 196, 182, 0.32);
+    }
+
+    .board-frame {
+      background: linear-gradient(160deg, #fff5fa, #f6f0ff);
+      border: 2px solid rgba(255, 159, 128, 0.35);
+      border-radius: 22px;
+      padding: 15px;
+      max-width: 100%;
+      overflow-x: auto;
+      box-shadow: inset 0 2px 8px rgba(155, 114, 207, 0.08);
+    }
+
+    #board {
+      display: grid;
+      gap: 9px;
+    }
+
+    .card {
+      width: 68px;
+      height: 68px;
+      border-radius: 18px;
+      border: 2px solid rgba(255, 255, 255, 0.85);
+      font-size: 28px;
+      font-weight: 900;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      user-select: none;
+      background: linear-gradient(155deg, #ff9ebb, #c084fc);
+      color: #ffffff;
+      box-shadow:
+        0 5px 0 #b86bd4,
+        0 8px 16px rgba(192, 132, 252, 0.28);
+      transition: transform 0.15s ease, box-shadow 0.15s ease, background 0.18s ease;
+    }
+
+    .card:hover:not(:disabled) {
+      transform: translateY(-3px) scale(1.02);
+      background: linear-gradient(155deg, #ff85ab, #b36ef7);
+    }
+
+    .card.flipped {
+      background: linear-gradient(160deg, #ffffff, #fffbeb);
+      color: var(--ink);
+      border-color: #fde68a;
+      box-shadow:
+        0 4px 0 #f59e0b,
+        0 8px 16px rgba(245, 158, 11, 0.22);
+      animation: bounceFlip 0.24s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    .card.matched {
+      background: linear-gradient(160deg, var(--match-bg), #a7f3d0);
+      color: var(--match-ink);
+      border-color: var(--match-border);
+      box-shadow:
+        0 4px 0 #10b981,
+        0 6px 14px rgba(16, 185, 129, 0.22);
+      cursor: default;
+      animation: matchPulse 0.28s ease-out;
+    }
+
+    @keyframes bounceFlip {
+      0% { transform: scale(0.78) rotate(-4deg); }
+      65% { transform: scale(1.06) rotate(2deg); }
+      100% { transform: scale(1) rotate(0deg); }
+    }
+
+    @keyframes matchPulse {
+      0% { transform: scale(0.92); }
+      55% { transform: scale(1.08); }
+      100% { transform: scale(1); }
+    }
+
+    .status {
+      width: 100%;
+      text-align: center;
+      padding: 11px 16px;
+      border-radius: 15px;
+      font-size: 14px;
+      font-weight: 800;
+      background: #ffffff;
+      border: 1.5px solid rgba(155, 114, 207, 0.22);
+      color: var(--ink);
+    }
+
+    .status.win {
+      background: linear-gradient(90deg, #d1fae5, #cffafe);
+      border-color: #10b981;
+      color: #065f46;
+    }
+
+    .personal-summary-grid {
+      width: 100%;
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 10px;
+      margin-bottom: 10px;
+    }
+
+    @media (max-width: 640px) {
+      .personal-summary-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .mini-stat {
+      background: #fdf8ff;
+      border: 1.5px solid rgba(155, 114, 207, 0.2);
+      border-radius: 14px;
+      padding: 10px 12px;
+    }
+
+    .mini-stat-label {
+      font-size: 11.5px;
+      color: var(--muted);
+      font-weight: 700;
+    }
+
+    .mini-stat-val {
+      font-size: 15px;
+      color: var(--ink);
+      font-weight: 900;
+      margin-top: 2px;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .mode-boards-grid {
+      width: 100%;
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 14px;
+    }
+
+    @media (max-width: 640px) {
+      .mode-boards-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .panel {
+      width: 100%;
+      background: rgba(255, 255, 255, 0.95);
+      border: 1.5px solid rgba(155, 114, 207, 0.24);
+      border-radius: 20px;
+      padding: 14px 16px;
+    }
+
+    .panel-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 8px;
+      flex-wrap: wrap;
+    }
+
+    .panel-title {
+      margin: 0;
+      font-size: 15px;
+      font-weight: 900;
+      color: var(--ink);
+    }
+
+    .panel-sub {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--muted);
+      margin-bottom: 10px;
+    }
+
+    .table-wrap {
+      max-height: 210px;
+      overflow-y: auto;
+      border-radius: 14px;
+      border: 1px solid rgba(155, 114, 207, 0.18);
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 12.5px;
+      text-align: left;
+    }
+
+    th, td {
+      padding: 8px 10px;
+      border-bottom: 1px solid rgba(155, 114, 207, 0.12);
+      font-variant-numeric: tabular-nums;
+    }
+
+    th {
+      position: sticky;
+      top: 0;
+      background: #fdf2f8;
+      color: #6b1d45;
+      font-weight: 800;
+    }
+
+    tr:last-child td {
+      border-bottom: none;
+    }
+
+    .player-pill {
+      display: inline-block;
+      padding: 2px 9px;
+      border-radius: 999px;
+      background: #f3e8ff;
+      color: #5b21b6;
+      font-weight: 800;
+    }
+
+    .mode-pill {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: #e0f2fe;
+      color: #075985;
+      font-weight: 800;
+      font-size: 11.5px;
+    }
+
+    .score-badge {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: #fef9c3;
+      color: #854d0e;
+      font-weight: 900;
+      font-size: 11.5px;
+    }
+
+    .tag-win {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: #dcfce7;
+      color: #065f46;
+      font-weight: 800;
+      font-size: 11.5px;
+    }
+
+    .tag-quit {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: #fef3c7;
+      color: #92400e;
+      font-weight: 800;
+      font-size: 11.5px;
+    }
+
+    .empty-row {
+      text-align: center;
+      color: var(--muted);
+      padding: 16px 10px;
+      font-weight: 600;
+    }
+
+    /* วางไว้ท้ายสุดเพื่อให้ซ่อนได้แน่นอนเมื่อ JS สั่งซ่อน */
+    .hidden {
+      display: none !important;
+    }
+
+    /* หน้าต่างแจ้งเตือนเมื่อชนะแล้ว */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(59, 38, 77, 0.45);
+      backdrop-filter: blur(6px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 50;
+    }
+
+    .modal-backdrop.show {
+      display: flex;
+      animation: fadeIn 0.2s ease-out;
+    }
+
+    .win-modal {
+      width: 100%;
+      max-width: 390px;
+      background: linear-gradient(160deg, #fff8fc, #f5efff);
+      border: 2.5px solid #ff85b3;
+      border-radius: 28px;
+      padding: 26px 22px;
+      text-align: center;
+      box-shadow: 0 24px 60px rgba(59, 38, 77, 0.32);
+      animation: modalPop 0.28s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    .win-icon {
+      font-size: 52px;
+      line-height: 1.1;
+      margin-bottom: 8px;
+    }
+
+    .win-title {
+      margin: 0;
+      font-size: 26px;
+      font-weight: 900;
+      color: #db2777;
+    }
+
+    .win-desc {
+      margin: 8px 0 18px;
+      font-size: 14px;
+      color: var(--muted);
+      font-weight: 600;
+    }
+
+    .win-summary {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-bottom: 20px;
+    }
+
+    .summary-item {
+      background: #ffffff;
+      border: 1.5px solid rgba(155, 114, 207, 0.22);
+      border-radius: 16px;
+      padding: 10px 6px;
+    }
+
+    .summary-label {
+      font-size: 11.5px;
+      color: var(--muted);
+      font-weight: 700;
+    }
+
+    .summary-val {
+      font-size: 16px;
+      font-weight: 900;
+      color: var(--ink);
+      margin-top: 2px;
+    }
+
+    .modal-actions {
+      display: flex;
+      gap: 10px;
+      justify-content: center;
+    }
+
+    .btn-secondary {
+      background: #ffffff;
+      color: var(--ink);
+      border: 1.5px solid rgba(155, 114, 207, 0.3);
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; }
+      to { opacity: 1; }
+    }
+
+    @keyframes modalPop {
+      0% { transform: scale(0.8); opacity: 0; }
+      100% { transform: scale(1); opacity: 1; }
+    }
+  </style>
+</head>
+<body>
+  <!-- หน้าแยก: ล็อกอิน / สมัครสมาชิก ก่อนเข้าถึงตัวเกม -->
+  <section class="auth-card" id="authWrapper" aria-label="หน้าล็อกอินและสมัครสมาชิก">
+    <header class="header">
+      <div class="badge">CUTE ANIMALS • 2D ARRAY LAB</div>
+      <h1>MEMORY MATCH POP</h1>
+      <p class="subtitle">เข้าสู่ระบบหรือสมัครสมาชิกก่อนเข้าเล่นเกมจับคู่</p>
+    </header>
+
+    <div class="auth-switch" role="tablist">
+      <button type="button" class="tab-btn active" id="tabLogin" role="tab">🔐 เข้าสู่ระบบ</button>
+      <button type="button" class="tab-btn" id="tabRegister" role="tab">✨ สมัครสมาชิก</button>
+    </div>
+
+    <!-- หน้าล็อกอิน -->
+    <form class="auth-screen" id="loginForm" novalidate>
+      <div class="field-group">
+        <label class="field-label" for="loginUsername">ชื่อผู้ใช้งาน (Username)</label>
+        <input
+          type="text"
+          class="field-input"
+          id="loginUsername"
+          maxlength="24"
+          placeholder="กรอกชื่อผู้ใช้งาน"
+        />
+      </div>
+      <div class="field-group">
+        <label class="field-label" for="loginPassword">รหัสผ่าน (Password)</label>
+        <input
+          type="password"
+          class="field-input"
+          id="loginPassword"
+          maxlength="40"
+          placeholder="กรอกรหัสผ่าน"
+        />
+      </div>
+      <div class="auth-msg" id="loginMsg"></div>
+      <button type="submit" class="btn btn-primary" id="loginSubmitBtn">เข้าสู่ระบบและเริ่มเกม</button>
+    </form>
+
+    <!-- หน้าสมัครสมาชิก -->
+    <form class="auth-screen hidden" id="registerForm" novalidate>
+      <div class="field-group">
+        <label class="field-label" for="regUsername">ตั้งชื่อผู้ใช้งาน (Username)</label>
+        <input
+          type="text"
+          class="field-input"
+          id="regUsername"
+          maxlength="24"
+          placeholder="อย่างน้อย 2 ตัวอักษร"
+        />
+      </div>
+      <div class="field-group">
+        <label class="field-label" for="regPassword">ตั้งรหัสผ่าน (Password)</label>
+        <input
+          type="password"
+          class="field-input"
+          id="regPassword"
+          maxlength="40"
+          placeholder="อย่างน้อย 4 ตัวอักษร"
+        />
+      </div>
+      <div class="field-group">
+        <label class="field-label" for="regConfirmPassword">ยืนยันรหัสผ่านอีกครั้ง</label>
+        <input
+          type="password"
+          class="field-input"
+          id="regConfirmPassword"
+          maxlength="40"
+          placeholder="พิมพ์รหัสผ่านซ้ำอีกครั้ง"
+        />
+      </div>
+      <div class="auth-msg" id="regMsg"></div>
+      <button type="submit" class="btn btn-reset" id="registerSubmitBtn">สมัครสมาชิก</button>
+    </form>
+  </section>
+
+  <!-- หน้าตัวเกมหลัก (แสดงหลังจากล็อกอินแล้วเท่านั้น) -->
+  <main class="app hidden" id="gameWrapper">
+    <div class="topbar">
+      <div class="topbar-left">
+        <div class="current-player" id="currentPlayerBadge">ผู้เล่น: -</div>
+        <div class="score-pill" id="headerScoreBadge">⭐ คะแนนรวม: 0 แต้ม</div>
+      </div>
+      <button type="button" class="btn btn-logout" id="logoutBtn">🚪 ออกจากระบบ</button>
+    </div>
+
+    <header class="header">
+      <div class="badge">CUTE ANIMALS • 2D ARRAY LAB</div>
+      <h1>MEMORY MATCH POP</h1>
+      <p class="subtitle">คลิกเปิดการ์ดน้องสัตว์น่ารักทีละ 2 ใบ จับคู่ให้ครบทั้งหมดเลย!</p>
+    </header>
+
+    <div class="level-group" role="group" aria-label="เลือกระดับความยาก">
+      <button type="button" class="lvl-btn active" data-level="easy">🐾 น่ารักชิลๆ (4×4 • 8 คู่)</button>
+      <button type="button" class="lvl-btn" data-level="medium">🦄 สดใสท้าทาย (4×6 • 12 คู่)</button>
+    </div>
+
+    <section class="hud">
+      <div class="stats">
+        <div class="stat-box" id="pairsBox">🐶 คู่ที่เจอ: 0/8</div>
+        <div class="stat-box" id="movesBox">🎯 จำนวนตา: 0</div>
+        <div class="stat-box" id="timerBox">⏱️ เวลา: 00:00</div>
+      </div>
+      <button type="button" class="btn btn-reset" id="resetBtn">🔄 เริ่มใหม่</button>
+    </section>
+
+    <div class="board-frame">
+      <div id="board"></div>
+    </div>
+
+    <div class="status" id="status">คลิกการ์ดน้องสัตว์ใบแรกเพื่อเริ่มจับคู่ได้เลย 💕</div>
+
+    <!-- คะแนนและสถิติของบัญชีที่กำลังล็อกอินอยู่ -->
+    <section class="panel" aria-label="คะแนนและสถิติของฉัน">
+      <div class="panel-head">
+        <h2 class="panel-title" id="myPanelTitle">🌟 คะแนนและสถิติของฉัน</h2>
+      </div>
+      <div class="personal-summary-grid">
+        <div class="mini-stat">
+          <div class="mini-stat-label">คะแนนสะสมทั้งหมด</div>
+          <div class="mini-stat-val" id="myTotalScore">0 แต้ม</div>
+        </div>
+        <div class="mini-stat">
+          <div class="mini-stat-label">สถิติไวสุด 4×4</div>
+          <div class="mini-stat-val" id="myBestEasy">-</div>
+        </div>
+        <div class="mini-stat">
+          <div class="mini-stat-label">สถิติไวสุด 4×6</div>
+          <div class="mini-stat-val" id="myBestMedium">-</div>
+        </div>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>รอบของฉัน</th>
+              <th>โหมด</th>
+              <th>เวลา</th>
+              <th>จำนวนตา</th>
+              <th>คะแนน</th>
+              <th>สถานะ</th>
+            </tr>
+          </thead>
+          <tbody id="myRunsBody"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- แยกตารางท็อป 100 แต่ละโหมด -->
+    <div class="mode-boards-grid">
+      <section class="panel" aria-label="ท็อป 100 โหมด 4x4">
+        <div class="panel-head">
+          <h2 class="panel-title">🐾 ท็อป 100 โหมด 4×4</h2>
+        </div>
+        <div class="panel-sub" id="top100EasySub">ยังไม่มีผู้ชนะในโหมด 4×4</div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>อันดับ</th>
+                <th>ผู้เล่น</th>
+                <th>เวลา</th>
+                <th>จำนวนตา</th>
+                <th>คะแนน</th>
+              </tr>
+            </thead>
+            <tbody id="top100EasyBody"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <section class="panel" aria-label="ท็อป 100 โหมด 4x6">
+        <div class="panel-head">
+          <h2 class="panel-title">🦄 ท็อป 100 โหมด 4×6</h2>
+        </div>
+        <div class="panel-sub" id="top100MediumSub">ยังไม่มีผู้ชนะในโหมด 4×6</div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>อันดับ</th>
+                <th>ผู้เล่น</th>
+                <th>เวลา</th>
+                <th>จำนวนตา</th>
+                <th>คะแนน</th>
+              </tr>
+            </thead>
+            <tbody id="top100MediumBody"></tbody>
+          </table>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <!-- หน้าต่างแจ้งเตือนเมื่อชนะแล้ว -->
+  <div class="modal-backdrop" id="winModal" role="dialog" aria-modal="true" aria-labelledby="winTitle">
+    <div class="win-modal">
+      <div class="win-icon">🏆🐾</div>
+      <h2 class="win-title" id="winTitle">ชนะแล้ว!</h2>
+      <p class="win-desc" id="winDesc">จับคู่ครบทุกคู่เรียบร้อย เก่งมากเลย!</p>
+
+      <div class="win-summary">
+        <div class="summary-item">
+          <div class="summary-label">จำนวนตา</div>
+          <div class="summary-val" id="winMoves">0 ตา</div>
+        </div>
+        <div class="summary-item">
+          <div class="summary-label">เวลาที่ใช้</div>
+          <div class="summary-val" id="winTime">00:00</div>
+        </div>
+        <div class="summary-item">
+          <div class="summary-label">คะแนนรอบนี้</div>
+          <div class="summary-val" id="winPoints">+0</div>
+        </div>
+      </div>
+
+      <div class="modal-actions">
+        <button type="button" class="btn btn-secondary" id="closeModalBtn">ดูหน้ากระดาน</button>
+        <button type="button" class="btn btn-reset" id="playAgainBtn">✨ เล่นอีกครั้ง</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const USERS_KEY = "memory_match_users_v2";
+    const SESSION_USER_KEY = "memory_match_session_user_v1";
+    const LAST_LOGIN_USER_KEY = "memory_match_last_login_user_v1";
+    const RUNS_KEY = "memory_match_all_players_runs_v2";
+    const ANIMALS = ["🐶", "🐱", "🐭", "🐹", "🐰", "🦊", "🐻", "🐼", "🐨", "🐯", "🦁", "🐸"];
+
+    const LEVELS = {
+      easy: { key: "easy", label: "4×4", rows: 4, cols: 4, basePoints: 100 },
+      medium: { key: "medium", label: "4×6", rows: 4, cols: 6, basePoints: 180 }
+    };
+
+    let memoryFallback = {};
+
+    function readStore(key) {
+      try {
+        return localStorage.getItem(key);
+      } catch {
+        return Object.prototype.hasOwnProperty.call(memoryFallback, key) ? memoryFallback[key] : null;
+      }
+    }
+
+    function writeStore(key, value) {
+      memoryFallback[key] = value;
+      try {
+        localStorage.setItem(key, value);
+      } catch {
+        // ignore
+      }
+    }
+
+    function removeStore(key) {
+      delete memoryFallback[key];
+      try {
+        localStorage.removeItem(key);
+      } catch {
+        // ignore
+      }
+    }
+
+    let users = loadUsers();
+    let currentPlayer = loadSessionUser();
+    let allRuns = loadRuns();
+
+    let currentLevel = LEVELS.easy;
+    let rows = currentLevel.rows;
+    let cols = currentLevel.cols;
+    let totalPairs = (rows * cols) / 2;
+
+    // 2D Arrays หลักของเกม
+    let cardDeck = [];
+    let stateBoard = [];
+
+    let firstPick = null;
+    let lockBoard = false;
+    let matchedPairs = 0;
+    let moves = 0;
+    let gameStarted = false;
+    let roundFinished = false;
+    let secondsElapsed = 0;
+    let timerId = null;
+
+    // Elements หน้า Auth
+    const authWrapper = document.getElementById("authWrapper");
+    const gameWrapper = document.getElementById("gameWrapper");
+    const tabLogin = document.getElementById("tabLogin");
+    const tabRegister = document.getElementById("tabRegister");
+    const loginForm = document.getElementById("loginForm");
+    const registerForm = document.getElementById("registerForm");
+    const loginUsername = document.getElementById("loginUsername");
+    const loginPassword = document.getElementById("loginPassword");
+    const regUsername = document.getElementById("regUsername");
+    const regPassword = document.getElementById("regPassword");
+    const regConfirmPassword = document.getElementById("regConfirmPassword");
+    const loginMsg = document.getElementById("loginMsg");
+    const regMsg = document.getElementById("regMsg");
+
+    // Elements หน้าเกม
+    const currentPlayerBadge = document.getElementById("currentPlayerBadge");
+    const headerScoreBadge = document.getElementById("headerScoreBadge");
+    const logoutBtn = document.getElementById("logoutBtn");
+    const boardEl = document.getElementById("board");
+    const statusEl = document.getElementById("status");
+    const pairsBoxEl = document.getElementById("pairsBox");
+    const movesBoxEl = document.getElementById("movesBox");
+    const timerBoxEl = document.getElementById("timerBox");
+    const resetBtn = document.getElementById("resetBtn");
+
+    const myPanelTitleEl = document.getElementById("myPanelTitle");
+    const myTotalScoreEl = document.getElementById("myTotalScore");
+    const myBestEasyEl = document.getElementById("myBestEasy");
+    const myBestMediumEl = document.getElementById("myBestMedium");
+    const myRunsBodyEl = document.getElementById("myRunsBody");
+
+    const top100EasySubEl = document.getElementById("top100EasySub");
+    const top100EasyBodyEl = document.getElementById("top100EasyBody");
+    const top100MediumSubEl = document.getElementById("top100MediumSub");
+    const top100MediumBodyEl = document.getElementById("top100MediumBody");
+    const lvlButtons = document.querySelectorAll(".lvl-btn");
+
+    const winModal = document.getElementById("winModal");
+    const winDescEl = document.getElementById("winDesc");
+    const winMovesEl = document.getElementById("winMoves");
+    const winTimeEl = document.getElementById("winTime");
+    const winPointsEl = document.getElementById("winPoints");
+    const closeModalBtn = document.getElementById("closeModalBtn");
+    const playAgainBtn = document.getElementById("playAgainBtn");
+
+    function loadUsers() {
+      try {
+        const raw = readStore(USERS_KEY);
+        const parsed = raw ? JSON.parse(raw) : [];
+        return Array.isArray(parsed) ? parsed : [];
+      } catch {
+        return [];
+      }
+    }
+
+    function saveUsers() {
+      writeStore(USERS_KEY, JSON.stringify(users));
+    }
+
+    function getUserRecord(username) {
+      if (!username) return null;
+      return users.find((u) => u.username.toLowerCase() === username.toLowerCase()) || null;
+    }
+
+    function addScoreToUser(username, pointsToAdd) {
+      const rec = getUserRecord(username);
+      if (!rec) return 0;
+      rec.score = (rec.score || 0) + pointsToAdd;
+      rec.wins = (rec.wins || 0) + 1;
+      saveUsers();
+      return rec.score;
+    }
+
+    function loadSessionUser() {
+      const saved = readStore(SESSION_USER_KEY);
+      if (!saved || !saved.trim()) return null;
+      const found = getUserRecord(saved.trim());
+      return found ? found.username : null;
+    }
+
+    function saveSessionUser(username) {
+      if (username) {
+        writeStore(SESSION_USER_KEY, username);
+        writeStore(LAST_LOGIN_USER_KEY, username);
+      } else {
+        removeStore(SESSION_USER_KEY);
+      }
+    }
+
+    function loadRuns() {
+      try {
+        const raw = readStore(RUNS_KEY);
+        const parsed = raw ? JSON.parse(raw) : [];
+        return Array.isArray(parsed) ? parsed : [];
+      } catch {
+        return [];
+      }
+    }
+
+    function saveRuns() {
+      writeStore(RUNS_KEY, JSON.stringify(allRuns));
+    }
+
+    function calculateWinPoints(levelCfg, usedMoves, usedSeconds) {
+      const pairsCount = (levelCfg.rows * levelCfg.cols) / 2;
+      const minMoves = pairsCount;
+      const extraMoves = Math.max(0, usedMoves - minMoves);
+      const speedBonus = Math.max(10, 120 - usedSeconds * 2);
+      const accuracyBonus = Math.max(10, 80 - extraMoves * 5);
+      return levelCfg.basePoints + speedBonus + accuracyBonus;
+    }
+
+    function syncPlayerHeader() {
+      if (!currentPlayer) return;
+      const rec = getUserRecord(currentPlayer);
+      const score = rec ? rec.score || 0 : 0;
+      currentPlayerBadge.textContent = `ผู้เล่น: ${currentPlayer}`;
+      headerScoreBadge.textContent = `⭐ คะแนนรวม: ${score.toLocaleString()} แต้ม`;
+      myPanelTitleEl.textContent = `🌟 คะแนนและสถิติของฉัน (${currentPlayer})`;
+    }
+
+    function setAuthMsg(el, text, type = "") {
+      el.textContent = text;
+      el.className = type ? `auth-msg ${type}` : "auth-msg";
+    }
+
+    function setFormDisabled(formEl, disabled) {
+      formEl.querySelectorAll("input, button").forEach((ctrl) => {
+        ctrl.disabled = disabled;
+      });
+    }
+
+    function switchAuthTab(mode) {
+      const isLogin = mode === "login";
+      tabLogin.classList.toggle("active", isLogin);
+      tabRegister.classList.toggle("active", !isLogin);
+
+      loginForm.classList.toggle("hidden", !isLogin);
+      registerForm.classList.toggle("hidden", isLogin);
+
+      setFormDisabled(loginForm, !isLogin);
+      setFormDisabled(registerForm, isLogin);
+
+      setAuthMsg(loginMsg, "");
+      setAuthMsg(regMsg, "");
+
+      if (isLogin) {
+        loginUsername.focus();
+      } else {
+        regUsername.focus();
+      }
+    }
+
+    function enterGameScreen(username) {
+      currentPlayer = username;
+      saveSessionUser(username);
+      authWrapper.classList.add("hidden");
+      gameWrapper.classList.remove("hidden");
+      syncPlayerHeader();
+      initGame(false);
+    }
+
+    function leaveGameScreen() {
+      if (gameStarted && !roundFinished) {
+        recordRound("quit", 0);
+      }
+      const lastName = currentPlayer || readStore(LAST_LOGIN_USER_KEY) || "";
+      stopTimer();
+      hideWinModal();
+      currentPlayer = null;
+      saveSessionUser(null);
+      gameWrapper.classList.add("hidden");
+      authWrapper.classList.remove("hidden");
+      switchAuthTab("login");
+      if (lastName) {
+        loginUsername.value = lastName;
+      }
+      loginPassword.value = "";
+      setAuthMsg(
+        loginMsg,
+        lastName ? `จดจำชื่อผู้ใช้งาน "${lastName}" ไว้แล้ว กรอกรหัสผ่านเพื่อเข้าเล่นต่อได้เลย` : "",
+        lastName ? "success" : ""
+      );
+    }
+
+    function escapeHtml(text) {
+      const div = document.createElement("div");
+      div.textContent = text;
+      return div.innerHTML;
+    }
+
+    function recordRound(statusType, earnedPoints = 0) {
+      if (!gameStarted || roundFinished || !currentPlayer) return;
+      roundFinished = true;
+
+      allRuns.push({
+        round: allRuns.length + 1,
+        player: currentPlayer,
+        levelKey: currentLevel.key,
+        levelLabel: currentLevel.label,
+        moves,
+        seconds: secondsElapsed,
+        points: statusType === "win" ? earnedPoints : 0,
+        status: statusType
+      });
+      saveRuns();
+      syncPlayerHeader();
+      renderTables();
+    }
+
+    function getBestForPlayerMode(playerName, levelKey) {
+      const wins = allRuns.filter(
+        (r) =>
+          r.status === "win" &&
+          r.levelKey === levelKey &&
+          r.player.toLowerCase() === playerName.toLowerCase()
+      );
+      if (wins.length === 0) return null;
+      return [...wins].sort((a, b) => {
+        if (a.seconds !== b.seconds) return a.seconds - b.seconds;
+        if (a.moves !== b.moves) return a.moves - b.moves;
+        return (b.points || 0) - (a.points || 0);
+      })[0];
+    }
+
+    function renderMyStatsTable() {
+      if (!currentPlayer) return;
+      const rec = getUserRecord(currentPlayer);
+      const totalScore = rec ? rec.score || 0 : 0;
+      myTotalScoreEl.textContent = `${totalScore.toLocaleString()} แต้ม`;
+
+      const bestEasy = getBestForPlayerMode(currentPlayer, "easy");
+      const bestMedium = getBestForPlayerMode(currentPlayer, "medium");
+
+      myBestEasyEl.textContent = bestEasy
+        ? `${formatTime(bestEasy.seconds)} (${bestEasy.moves} ตา)`
+        : "ยังไม่มีรอบชนะ";
+      myBestMediumEl.textContent = bestMedium
+        ? `${formatTime(bestMedium.seconds)} (${bestMedium.moves} ตา)`
+        : "ยังไม่มีรอบชนะ";
+
+      const mine = allRuns.filter(
+        (r) => r.player.toLowerCase() === currentPlayer.toLowerCase()
+      );
+
+      if (mine.length === 0) {
+        myRunsBodyEl.innerHTML = `<tr><td colspan="6" class="empty-row">ยังไม่มีประวัติการเล่นของ ${escapeHtml(currentPlayer)}</td></tr>`;
+        return;
+      }
+
+      myRunsBodyEl.innerHTML = [...mine]
+        .reverse()
+        .map((r, idx) => {
+          const runNo = mine.length - idx;
+          const ptsText = r.status === "win" ? `+${r.points || 0}` : "0";
+          const statusTag =
+            r.status === "win"
+              ? `<span class="tag-win">ชนะแล้ว</span>`
+              : `<span class="tag-quit">เริ่มใหม่ก่อน</span>`;
+          return `
+            <tr>
+              <td>#${runNo}</td>
+              <td><span class="mode-pill">${escapeHtml(r.levelLabel)}</span></td>
+              <td>${formatTime(r.seconds)}</td>
+              <td>${r.moves} ตา</td>
+              <td><span class="score-badge">${ptsText}</span></td>
+              <td>${statusTag}</td>
+            </tr>
+          `;
+        })
+        .join("");
+    }
+
+    function renderModeTop100(levelKey, modeLabel, subEl, bodyEl) {
+      const wonRuns = allRuns.filter(
+        (r) => r.status === "win" && r.levelKey === levelKey
+      );
+
+      if (wonRuns.length === 0) {
+        subEl.textContent = `โหมด ${modeLabel}: ยังไม่มีผู้ชนะ (ท็อป 100)`;
+        bodyEl.innerHTML = `<tr><td colspan="5" class="empty-row">ยังไม่มีสถิติชนะในโหมด ${modeLabel}</td></tr>`;
+        return;
+      }
+
+      const sortedTop100 = [...wonRuns]
+        .sort((a, b) => {
+          if (a.seconds !== b.seconds) return a.seconds - b.seconds;
+          if (a.moves !== b.moves) return a.moves - b.moves;
+          return (b.points || 0) - (a.points || 0);
+        })
+        .slice(0, 100);
+
+      const leader = sortedTop100[0];
+      subEl.textContent = `เร็วสุด: ${leader.player} (${formatTime(leader.seconds)} • ${leader.moves} ตา • +${leader.points || 0}) | ${sortedTop100.length}/100`;
+
+      const medals = ["🥇", "🥈", "🥉"];
+      bodyEl.innerHTML = sortedTop100
+        .map((item, idx) => {
+          const rankNum = idx + 1;
+          const rankLabel = medals[idx] ? `${medals[idx]} #${rankNum}` : `#${rankNum}`;
+          return `
+            <tr>
+              <td><strong>${rankLabel}</strong></td>
+              <td><span class="player-pill">${escapeHtml(item.player)}</span></td>
+              <td><strong>${formatTime(item.seconds)}</strong></td>
+              <td>${item.moves} ตา</td>
+              <td><span class="score-badge">+${item.points || 0}</span></td>
+            </tr>
+          `;
+        })
+        .join("");
+    }
+
+    function renderTables() {
+      renderMyStatsTable();
+      renderModeTop100("easy", "4×4", top100EasySubEl, top100EasyBodyEl);
+      renderModeTop100("medium", "4×6", top100MediumSubEl, top100MediumBodyEl);
+    }
+
+    function stopTimer() {
+      if (timerId !== null) {
+        clearInterval(timerId);
+        timerId = null;
+      }
+    }
+
+    function formatTime(sec) {
+      const m = String(Math.floor(sec / 60)).padStart(2, "0");
+      const s = String(sec % 60).padStart(2, "0");
+      return `${m}:${s}`;
+    }
+
+    function startTimer() {
+      stopTimer();
+      timerId = setInterval(() => {
+        secondsElapsed++;
+        timerBoxEl.textContent = `⏱️ เวลา: ${formatTime(secondsElapsed)}`;
+      }, 1000);
+    }
+
+    function showWinModal(earnedPoints) {
+      winDescEl.textContent = `เก่งมาก ${currentPlayer}! จับคู่ครบทุกคู่เรียบร้อย`;
+      winMovesEl.textContent = `${moves} ตา`;
+      winTimeEl.textContent = formatTime(secondsElapsed);
+      winPointsEl.textContent = `+${earnedPoints}`;
+      winModal.classList.add("show");
+    }
+
+    function hideWinModal() {
+      winModal.classList.remove("show");
+    }
+
+    function shuffleArray(arr) {
+      const copy = [...arr];
+      for (let i = copy.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [copy[i], copy[j]] = [copy[j], copy[i]];
+      }
+      return copy;
+    }
+
+    function updateHud() {
+      pairsBoxEl.textContent = `🐶 คู่ที่เจอ: ${matchedPairs}/${totalPairs}`;
+      movesBoxEl.textContent = `🎯 จำนวนตา: ${moves}`;
+    }
+
+    function setStatus(msg, isWin = false) {
+      statusEl.textContent = msg;
+      statusEl.className = isWin ? "status win" : "status";
+    }
+
+    function initGame(isRestart = false) {
+      if (isRestart && gameStarted && !roundFinished) {
+        recordRound("quit", 0);
+      }
+
+      stopTimer();
+      hideWinModal();
+
+      rows = currentLevel.rows;
+      cols = currentLevel.cols;
+      totalPairs = (rows * cols) / 2;
+
+      const chosen = ANIMALS.slice(0, totalPairs);
+      const shuffledDeck = shuffleArray([...chosen, ...chosen]);
+
+      cardDeck = [];
+      stateBoard = [];
+      for (let r = 0; r < rows; r++) {
+        const deckRow = [];
+        const stateRow = [];
+        for (let c = 0; c < cols; c++) {
+          deckRow.push(shuffledDeck[r * cols + c]);
+          stateRow.push("hidden");
+        }
+        cardDeck.push(deckRow);
+        stateBoard.push(stateRow);
+      }
+
+      firstPick = null;
+      lockBoard = false;
+      matchedPairs = 0;
+      moves = 0;
+      gameStarted = false;
+      roundFinished = false;
+      secondsElapsed = 0;
+
+      timerBoxEl.textContent = "⏱️ เวลา: 00:00";
+      boardEl.style.gridTemplateColumns = `repeat(${cols}, 68px)`;
+      setStatus(`ยินดีต้อนรับ "${currentPlayer}" — คลิกการ์ดน้องสัตว์ใบแรกได้เลย 💕`);
+      updateHud();
+      renderBoard();
+      renderTables();
+    }
+
+    function handleCardClick(r, c) {
+      if (lockBoard || roundFinished) return;
+      if (stateBoard[r][c] !== "hidden") return;
+
+      if (!gameStarted) {
+        gameStarted = true;
+        startTimer();
+        setStatus(`กำลังจับคู่ (${currentPlayer}) — จำตำแหน่งน้องสัตว์ให้ดีนะ!`);
+      }
+
+      stateBoard[r][c] = "flipped";
+      renderBoard();
+
+      if (firstPick === null) {
+        firstPick = [r, c];
+        return;
+      }
+
+      const [r1, c1] = firstPick;
+      firstPick = null;
+      moves++;
+      updateHud();
+
+      if (cardDeck[r1][c1] === cardDeck[r][c]) {
+        stateBoard[r1][c1] = "matched";
+        stateBoard[r][c] = "matched";
+        matchedPairs++;
+        updateHud();
+
+        if (matchedPairs === totalPairs) {
+          stopTimer();
+          const earnedPoints = calculateWinPoints(currentLevel, moves, secondsElapsed);
+          addScoreToUser(currentPlayer, earnedPoints);
+          recordRound("win", earnedPoints);
+          setStatus(`🎉 ${currentPlayer} ชนะแล้ว! ได้ +${earnedPoints} แต้ม (${moves} ตา • ${formatTime(secondsElapsed)})`, true);
+          renderBoard();
+          setTimeout(() => showWinModal(earnedPoints), 220);
+          return;
+        }
+
+        setStatus(`💖 จับคู่ติดแล้ว! เหลืออีก ${totalPairs - matchedPairs} คู่`);
+        renderBoard();
+      } else {
+        lockBoard = true;
+        setStatus("ยังไม่ตรงกัน ลองจำตำแหน่งแล้วเปิดใหม่อีกทีนะ");
+        setTimeout(() => {
+          stateBoard[r1][c1] = "hidden";
+          stateBoard[r][c] = "hidden";
+          lockBoard = false;
+          renderBoard();
+        }, 700);
+      }
+    }
+
+    function renderBoard() {
+      boardEl.innerHTML = "";
+      for (let r = 0; r < rows; r++) {
+        for (let c = 0; c < cols; c++) {
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "card";
+
+          const state = stateBoard[r][c];
+          if (state === "hidden") {
+            btn.textContent = "🐾";
+          } else if (state === "flipped") {
+            btn.classList.add("flipped");
+            btn.textContent = cardDeck[r][c];
+          } else if (state === "matched") {
+            btn.classList.add("matched");
+            btn.textContent = cardDeck[r][c];
+          }
+
+          btn.addEventListener("click", () => handleCardClick(r, c));
+          boardEl.appendChild(btn);
+        }
+      }
+    }
+
+    function handleRegisterSubmit(e) {
+      if (e && e.preventDefault) e.preventDefault();
+      const username = regUsername.value.trim();
+      const password = regPassword.value;
+      const confirmPass = regConfirmPassword.value;
+
+      if (username.length < 2) {
+        setAuthMsg(regMsg, "ชื่อผู้ใช้งานต้องมีอย่างน้อย 2 ตัวอักษร", "error");
+        return;
+      }
+      if (password.length < 4) {
+        setAuthMsg(regMsg, "รหัสผ่านต้องมีอย่างน้อย 4 ตัวอักษร", "error");
+        return;
+      }
+      if (password !== confirmPass) {
+        setAuthMsg(regMsg, "รหัสผ่านกับยืนยันรหัสผ่านไม่ตรงกัน", "error");
+        return;
+      }
+
+      if (getUserRecord(username)) {
+        setAuthMsg(regMsg, "มีชื่อผู้ใช้งานนี้ในระบบแล้ว", "error");
+        return;
+      }
+
+      users.push({ username, password, score: 0, wins: 0 });
+      saveUsers();
+      writeStore(LAST_LOGIN_USER_KEY, username);
+
+      regUsername.value = "";
+      regPassword.value = "";
+      regConfirmPassword.value = "";
+
+      switchAuthTab("login");
+      loginUsername.value = username;
+      loginPassword.value = "";
+      setAuthMsg(loginMsg, `สมัครบัญชี "${username}" สำเร็จแล้ว กรอกรหัสผ่านเพื่อเข้าเล่นได้เลย`, "success");
+      loginPassword.focus();
+    }
+
+    function handleLoginSubmit(e) {
+      if (e && e.preventDefault) e.preventDefault();
+      const username = loginUsername.value.trim();
+      const password = loginPassword.value;
+
+      if (!username || !password) {
+        setAuthMsg(loginMsg, "กรุณากรอกชื่อผู้ใช้งานและรหัสผ่านให้ครบ", "error");
+        return;
+      }
+
+      const matchedUser = users.find(
+        (u) => u.username.toLowerCase() === username.toLowerCase() && u.password === password
+      );
+
+      if (!matchedUser) {
+        setAuthMsg(loginMsg, "ชื่อผู้ใช้งานหรือรหัสผ่านไม่ถูกต้อง (หากยังไม่มีบัญชี ให้กดแท็บสมัครสมาชิก)", "error");
+        return;
+      }
+
+      setAuthMsg(loginMsg, "");
+      enterGameScreen(matchedUser.username);
+    }
+
+    tabLogin.addEventListener("click", () => switchAuthTab("login"));
+    tabRegister.addEventListener("click", () => switchAuthTab("register"));
+    registerForm.addEventListener("submit", handleRegisterSubmit);
+    loginForm.addEventListener("submit", handleLoginSubmit);
+
+    logoutBtn.addEventListener("click", leaveGameScreen);
+    resetBtn.addEventListener("click", () => initGame(true));
+    playAgainBtn.addEventListener("click", () => initGame(false));
+    closeModalBtn.addEventListener("click", hideWinModal);
+
+    winModal.addEventListener("click", (e) => {
+      if (e.target === winModal) hideWinModal();
+    });
+
+    lvlButtons.forEach((btn) => {
+      btn.addEventListener("click", () => {
+        if (gameStarted && !roundFinished) {
+          recordRound("quit", 0);
+        }
+        lvlButtons.forEach((b) => b.classList.remove("active"));
+        btn.classList.add("active");
+        currentLevel = LEVELS[btn.dataset.level];
+        initGame(false);
+      });
+    });
+
+    const rememberedName = readStore(LAST_LOGIN_USER_KEY);
+    if (currentPlayer) {
+      enterGameScreen(currentPlayer);
+    } else {
+      authWrapper.classList.remove("hidden");
+      gameWrapper.classList.add("hidden");
+      switchAuthTab("login");
+      if (rememberedName) {
+        loginUsername.value = rememberedName;
+      }
+    }
+  </script>
+</body>
+</html>
